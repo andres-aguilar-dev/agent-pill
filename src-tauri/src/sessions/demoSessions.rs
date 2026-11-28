@@ -1,7 +1,10 @@
 //! Demo mode (`AGENT_PILL_DEMO=1`): fake sessions instead of the real ones, to work on the design
 //! and the animations (and take screenshots) without running agents. One session enters, changes
 //! state and leaves on a loop.
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::{
+    sync::OnceLock,
+    time::{SystemTime, UNIX_EPOCH},
+};
 
 use super::agentSession::{AgentSession, SessionSource, SessionStatus};
 
@@ -13,39 +16,39 @@ pub fn isEnabled() -> bool {
 }
 
 pub fn readSessions() -> Vec<AgentSession> {
-    let now = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_millis() as i64)
-        .unwrap_or_default();
+    let now = nowMs();
+    // Fixed start times (relative to launch), so the list only changes when the loop does.
+    static LAUNCH: OnceLock<i64> = OnceLock::new();
+    let launch = *LAUNCH.get_or_init(nowMs);
 
     let mut sessions = vec![
         fake(
             "working-t3",
             SessionSource::T3Code,
             SessionStatus::Working,
-            now - 12 * MINUTE_MS - 34_000,
+            launch - 12 * MINUTE_MS - 34_000,
             None,
         ),
         fake(
             "working-cc",
             SessionSource::ClaudeCode,
             SessionStatus::Working,
-            now - 8 * MINUTE_MS - 17_000,
+            launch - 8 * MINUTE_MS - 17_000,
             None,
         ),
         fake(
             "waiting-t3",
             SessionSource::T3Code,
             SessionStatus::Waiting,
-            now - 5 * MINUTE_MS - 2_000,
+            launch - 5 * MINUTE_MS - 2_000,
             None,
         ),
         fake(
             "done-cc",
             SessionSource::ClaudeCode,
             SessionStatus::Done,
-            now - 20 * MINUTE_MS,
-            Some(now - 20 * MINUTE_MS + 3 * MINUTE_MS + 28_000),
+            launch - 20 * MINUTE_MS,
+            Some(launch - 20 * MINUTE_MS + 3 * MINUTE_MS + 28_000),
         ),
     ];
 
@@ -71,6 +74,13 @@ pub fn readSessions() -> Vec<AgentSession> {
         ));
     }
     sessions
+}
+
+fn nowMs() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or_default()
 }
 
 fn fake(
