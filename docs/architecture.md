@@ -22,6 +22,7 @@ src-tauri/src/
   floatingWindow/  floatingPanel.rs (above everything, every Space) · positionMemory.rs · screenshotZoom.rs
   launchAtLogin/   loginItem.rs: the LaunchAgent
   menuBar/         menuBarItem.rs: Open at Login, Quit
+  singleInstance/  instanceLock.rs: one pill at a time (a file lock)
 src/
   sessions/        agentSession.ts (mirrors the Rust model) · useSessions.ts · useNow.ts · formatElapsed.ts
   sessionRing/     sessionRing.tsx/.css: one ring

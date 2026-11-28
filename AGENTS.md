@@ -6,7 +6,7 @@ Widget flotante macOS (Tauri v2 + React/TS): sesiones T3 Code y Claude Code (wor
 - Archivos en camelCase, también en Rust (`#![allow(non_snake_case)]`).
 - `~/.claude` y `~/.t3` solo lectura; nunca leer `*.key`. Formatos internos: si fallan → vacío, sin crash.
 
-`src-tauri/src/`: `sessions/` modelo + poller 1.5s · `claudeCode/` `~/.claude/sessions/*.json` · `t3Code/` `statev2.sqlite` read-only · `floatingWindow/` sin Dock, nivel 25, todos los Spaces, recuerda la posición · `launchAtLogin/` LaunchAgent · `menuBar/` ícono de barra de menús (salir, abrir al iniciar)
+`src-tauri/src/`: `sessions/` modelo + poller 1.5s · `claudeCode/` `~/.claude/sessions/*.json` · `t3Code/` `statev2.sqlite` read-only · `floatingWindow/` sin Dock, nivel 25, todos los Spaces, recuerda la posición · `launchAtLogin/` LaunchAgent · `singleInstance/` flock · `menuBar/` ícono de barra de menús (salir, abrir al iniciar)
 `src/`: `sessions/` tipos + hooks · `sessionRing/` anillo · `floatingWidget/` pill, drag, orientación, animaciones (`motion`), ventana ajustada al contenido
 
 `pnpm tauri dev` · `pnpm install-app:mac` · `pnpm icons:mac` · `pnpm demo` (solo sesiones falsas) · `pnpm lint` · `pnpm format` · `cargo test` (en `src-tauri`)

@@ -39,6 +39,9 @@ The first time the installed app runs (from `/Applications`), it adds a LaunchAg
 `~/Library/LaunchAgents/Agent Pill.plist`. Turn it off or on from the menu bar icon (**Open at Login**); after the
 first launch the app never turns it back on by itself. Dev builds never register.
 
+Only one copy runs at a time (a file lock), so the LaunchAgent and macOS reopening the apps of the last session
+don't end up showing two pills. Dev builds have their own lock and run next to the installed app.
+
 ## Permissions and privacy
 
 None of macOS's privacy permissions are needed: no Full Disk Access, Accessibility, Automation or Screen Recording.

@@ -6,6 +6,7 @@ mod floatingWindow;
 mod launchAtLogin;
 mod menuBar;
 mod sessions;
+mod singleInstance;
 mod t3Code;
 
 #[tauri::command]
@@ -14,6 +15,9 @@ fn listSessions() -> Vec<sessions::agentSession::AgentSession> {
 }
 
 pub fn run() {
+    if !singleInstance::instanceLock::acquire() {
+        return;
+    }
     tauri::Builder::default()
         .plugin(floatingWindow::positionMemory::plugin())
         .plugin(launchAtLogin::loginItem::plugin())
