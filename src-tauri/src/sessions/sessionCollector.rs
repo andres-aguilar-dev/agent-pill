@@ -1,0 +1,13 @@
+use std::cmp::Reverse;
+
+use super::agentSession::AgentSession;
+use crate::{claudeCode, t3Code};
+
+/// Joins every source, newest first. Claude sessions started by T3 are skipped by the Claude
+/// reader because they already show up as T3 threads.
+pub fn collectSessions() -> Vec<AgentSession> {
+    let mut sessions = t3Code::t3ThreadReader::readThreads();
+    sessions.extend(claudeCode::claudeSessionReader::readSessions());
+    sessions.sort_by_key(|s| Reverse(s.startedAt));
+    sessions
+}
