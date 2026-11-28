@@ -66,6 +66,8 @@ body,
   letter-spacing: 1px;
   cursor: pointer;
   padding: 2px;
+  /* The pill never takes keyboard focus (it doesn't activate), so a focus ring only shows up stuck */
+  outline: none;
 }
 .floatingWidget--vertical .floatingWidget__toggle {
   border-top: 1px solid var(--border);
