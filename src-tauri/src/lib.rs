@@ -3,6 +3,7 @@
 
 mod claudeCode;
 mod floatingWindow;
+mod launchAtLogin;
 mod sessions;
 mod t3Code;
 
@@ -14,10 +15,12 @@ fn listSessions() -> Vec<sessions::agentSession::AgentSession> {
 pub fn run() {
     tauri::Builder::default()
         .plugin(floatingWindow::positionMemory::plugin())
+        .plugin(launchAtLogin::loginItem::plugin())
         .invoke_handler(tauri::generate_handler![listSessions])
         .setup(|app| {
             floatingWindow::floatingPanel::setup(app)?;
             floatingWindow::positionMemory::saveOnMove(app.handle());
+            launchAtLogin::loginItem::enableOnFirstLaunch(app.handle());
             sessions::sessionPoller::start(app.handle().clone());
             Ok(())
         })
