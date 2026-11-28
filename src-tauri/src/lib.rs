@@ -4,6 +4,7 @@
 mod claudeCode;
 mod floatingWindow;
 mod launchAtLogin;
+mod menuBar;
 mod sessions;
 mod t3Code;
 
@@ -21,6 +22,7 @@ pub fn run() {
             floatingWindow::floatingPanel::setup(app)?;
             floatingWindow::positionMemory::saveOnMove(app.handle());
             launchAtLogin::loginItem::enableOnFirstLaunch(app.handle());
+            menuBar::menuBarItem::setup(app)?;
             sessions::sessionPoller::start(app.handle().clone());
             Ok(())
         })

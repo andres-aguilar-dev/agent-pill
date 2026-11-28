@@ -16,7 +16,7 @@ pub fn plugin() -> TauriPlugin<Wry> {
 /// Turns it on the first time the installed app runs. After that it's the user's choice.
 /// Builds outside /Applications (dev, `target/`) never register, or login would launch a stale copy.
 pub fn enableOnFirstLaunch(app: &AppHandle) {
-    if !isInstalledApp() {
+    if !isAvailable() {
         return;
     }
     let Ok(configDir) = app.path().app_config_dir() else {
@@ -32,7 +32,21 @@ pub fn enableOnFirstLaunch(app: &AppHandle) {
     }
 }
 
-fn isInstalledApp() -> bool {
+pub fn isEnabled(app: &AppHandle) -> bool {
+    app.autolaunch().is_enabled().unwrap_or(false)
+}
+
+pub fn setEnabled(app: &AppHandle, enabled: bool) {
+    let manager = app.autolaunch();
+    let _ = if enabled {
+        manager.enable()
+    } else {
+        manager.disable()
+    };
+}
+
+/// Only the installed app can register itself.
+pub fn isAvailable() -> bool {
     !cfg!(debug_assertions)
         && env::current_exe().is_ok_and(|exe| exe.starts_with(Path::new("/Applications")))
 }
