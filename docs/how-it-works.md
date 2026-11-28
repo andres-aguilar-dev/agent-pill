@@ -5,10 +5,10 @@ when something changed. Nothing is written to the agents' folders and nothing le
 
 ## Sources
 
-| Source      | What it reads                                                                                  | What shows up                                                                       |
-| ----------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Claude Code | `~/.claude/sessions/<pid>.json`, one file per running `claude` process                         | Every open session whose process is still alive, except the ones T3 Code started    |
-| T3 Code     | `~/.t3/userdata/statev2.sqlite`, opened read-only: threads, their latest run, pending requests | Threads that are running or waiting for an answer, or that ended in the last 30 min |
+| Source      | What it reads                                                                                  | What shows up                                                                                          |
+| ----------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Claude Code | `~/.claude/sessions/<pid>.json`, one file per running `claude` process                         | Every open session whose process is still alive, except the ones T3 Code started                       |
+| T3 Code     | `~/.t3/userdata/statev2.sqlite`, opened read-only: threads, their latest run, pending requests | Threads that are running or waiting for an answer, or that ended in the last 30 min and aren't settled |
 
 Claude Code sessions started by T3 Code (`entrypoint: "t3-code"`) are skipped because they already show up as T3
 threads.

@@ -13,13 +13,18 @@ const MAX_THREADS: i64 = 12;
 /// still working in the background after the run itself completed (`background`; T3 lists the thread
 /// under Working). Only the latest run's subagents count, so a stale one from an old run can't keep a
 /// thread spinning forever.
+///
+/// Threads marked as settled in T3 (`settledOverride: "settled"`, or `settledAt` without an override)
+/// leave the pill once they're done; one that is still working or waiting keeps showing.
 const QUERY: &str = "
 WITH latest AS (
   SELECT t.thread_id, t.title, r.provider, r.status, r.requested_at, r.completed_at,
     EXISTS(SELECT 1 FROM orchestration_v2_projection_runtime_requests q
            WHERE q.thread_id = t.thread_id AND q.resolved_at IS NULL) AS waiting,
     EXISTS(SELECT 1 FROM orchestration_v2_projection_subagents s
-           WHERE s.run_id = r.run_id AND s.status = 'running' AND s.completed_at IS NULL) AS background
+           WHERE s.run_id = r.run_id AND s.status = 'running' AND s.completed_at IS NULL) AS background,
+    COALESCE(json_extract(t.payload_json, '$.settledOverride') = 'settled',
+             json_extract(t.payload_json, '$.settledAt') IS NOT NULL, 0) AS settled
   FROM orchestration_v2_projection_threads t
   JOIN orchestration_v2_projection_runs r ON r.thread_id = t.thread_id
     AND r.ordinal = (SELECT MAX(r2.ordinal) FROM orchestration_v2_projection_runs r2
@@ -27,7 +32,7 @@ WITH latest AS (
   WHERE t.archived_at IS NULL AND t.deleted_at IS NULL
 )
 SELECT * FROM latest
-WHERE status = 'running' OR waiting OR background OR completed_at >= ?1
+WHERE status = 'running' OR waiting OR background OR (completed_at >= ?1 AND NOT settled)
 ORDER BY requested_at DESC
 LIMIT ?2";
 
@@ -44,6 +49,10 @@ fn queryThreads() -> rusqlite::Result<Vec<AgentSession>> {
         dbPath,
         OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
     )?;
+    readFrom(&conn)
+}
+
+fn readFrom(conn: &Connection) -> rusqlite::Result<Vec<AgentSession>> {
     let cutoff = (Utc::now() - Duration::minutes(RECENT_WINDOW_MINUTES))
         .format("%Y-%m-%dT%H:%M:%S%.3fZ")
         .to_string();
@@ -120,5 +129,42 @@ mod tests {
         }
         let conn = Connection::open_with_flags(dbPath, OpenFlags::SQLITE_OPEN_READ_ONLY).unwrap();
         conn.prepare(QUERY).expect("the T3 schema changed");
+    }
+
+    /// The tables and columns the query uses, with a recently completed thread per settled state.
+    fn fakeDatabase() -> Connection {
+        let conn = Connection::open_in_memory().unwrap();
+        let now = Utc::now().format("%Y-%m-%dT%H:%M:%S%.3fZ").to_string();
+        conn.execute_batch(&format!(
+            "CREATE TABLE orchestration_v2_projection_threads
+               (thread_id, title, archived_at, deleted_at, payload_json);
+             CREATE TABLE orchestration_v2_projection_runs
+               (run_id, thread_id, ordinal, provider, status, requested_at, completed_at);
+             CREATE TABLE orchestration_v2_projection_runtime_requests (thread_id, resolved_at);
+             CREATE TABLE orchestration_v2_projection_subagents (run_id, status, completed_at);
+             INSERT INTO orchestration_v2_projection_threads VALUES
+               ('open', 'Open', NULL, NULL, '{{\"settledOverride\":null,\"settledAt\":null}}'),
+               ('settled', 'Settled', NULL, NULL,
+                '{{\"settledOverride\":\"settled\",\"settledAt\":\"{now}\"}}'),
+               ('settledRunning', 'Settled but running', NULL, NULL,
+                '{{\"settledOverride\":\"settled\",\"settledAt\":\"{now}\"}}');
+             INSERT INTO orchestration_v2_projection_runs VALUES
+               ('r1', 'open', 1, 'claudeAgent', 'completed', '{now}', '{now}'),
+               ('r2', 'settled', 1, 'claudeAgent', 'completed', '{now}', '{now}'),
+               ('r3', 'settledRunning', 1, 'claudeAgent', 'running', '{now}', NULL);"
+        ))
+        .unwrap();
+        conn
+    }
+
+    #[test]
+    fn settledThreadsLeaveOnceDone() {
+        let mut ids: Vec<String> = readFrom(&fakeDatabase())
+            .unwrap()
+            .into_iter()
+            .map(|s| s.id)
+            .collect();
+        ids.sort();
+        assert_eq!(ids, ["open", "settledRunning"]);
     }
 }

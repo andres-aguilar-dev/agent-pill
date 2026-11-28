@@ -29,6 +29,7 @@ with a ring per session. Glance at it, and get back to work.
 - 🟠 **Waiting for you**: a session that asks a question or needs an answer turns amber with a `?`
 - 🟢 **Done or failed**: a green `✓` with how long it took, or a red `!`
 - 🧩 **Claude Code and T3 Code**, without duplicates (Claude sessions started by T3 show once)
+- 🧹 **Settled in T3, gone from the pill**: mark a finished thread as settled and it leaves
 - 📌 **Always on top**: every Space, over full-screen apps, never minimized, no Dock icon
 - ↕️ **Vertical or horizontal**, dragged anywhere, and it remembers where you left it
 - ✨ **Animated**: sessions enter, leave and reflow with springs
