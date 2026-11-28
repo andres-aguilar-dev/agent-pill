@@ -56,8 +56,10 @@
   font-size: 13px;
   color: var(--text);
 }
-.sessionRing__badge--claudeCode {
-  color: var(--claudeCode);
+/* Claude's symbol keeps its own color and proportions; only its size is set */
+.sessionRing__symbol {
+  width: 22px;
+  height: 22px;
 }
 .sessionRing__flag {
   position: absolute;

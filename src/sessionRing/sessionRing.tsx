@@ -1,12 +1,19 @@
 import { AnimatePresence, motion } from "motion/react";
 import type { AgentSession } from "../sessions/agentSession";
 import { formatElapsed } from "../sessions/formatElapsed";
+import claudeSymbol from "./claudeSymbol.svg";
 import "./sessionRing.css";
 
-const SOURCE_BADGE: Record<AgentSession["source"], string> = {
-  t3Code: "T3",
-  claudeCode: "CC",
-};
+/**
+ * Claude Code: Claude's official symbol (from claude.ai), unaltered, only to say where the session
+ * comes from. T3 Code: a text badge, no logo.
+ */
+function SourceBadge({ source }: { source: AgentSession["source"] }) {
+  if (source === "claudeCode") {
+    return <img className="sessionRing__symbol" src={claudeSymbol} alt="Claude Code" draggable={false} />;
+  }
+  return <>T3</>;
+}
 
 const STATUS_FLAG: Record<AgentSession["status"], string | null> = {
   working: null,
@@ -41,8 +48,8 @@ export function SessionRing({ session, now }: Props) {
             strokeDasharray={`${CIRCUMFERENCE * filled} ${CIRCUMFERENCE}`}
           />
         </svg>
-        <span className={`sessionRing__badge sessionRing__badge--${session.source}`}>
-          {SOURCE_BADGE[session.source]}
+        <span className="sessionRing__badge">
+          <SourceBadge source={session.source} />
         </span>
         <AnimatePresence>
           {STATUS_FLAG[session.status] && (
