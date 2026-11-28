@@ -1,0 +1,33 @@
+{
+  "name": "agent-pill",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A floating macOS widget that shows your T3 Code and Claude Code sessions: working, waiting for you, done.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.14.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "tauri": "tauri",
+    "icons:mac": "swift scripts/make-icons.swift && tauri icon src-tauri/icons/app-icon.png && rm -rf src-tauri/icons/android src-tauri/icons/ios",
+    "install-app:mac": "tauri build --bundles app && (pkill -f \"Agent Pill.app/Contents/MacOS\" && sleep 1 || true) && rm -rf \"/Applications/Agent Pill.app\" && ditto \"src-tauri/target/release/bundle/macos/Agent Pill.app\" \"/Applications/Agent Pill.app\" && open -a \"/Applications/Agent Pill.app\" && echo \"✓ Installed and opened: /Applications/Agent Pill.app\"",
+    "lint": "biome check . && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings",
+    "format": "biome check --write . && cargo fmt --manifest-path src-tauri/Cargo.toml",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.13.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@tauri-apps/cli": "2.13.0",
+    "@types/react": "18.3.32",
+    "@types/react-dom": "18.3.7",
+    "@vitejs/plugin-react": "4.7.0",
+    "typescript": "5.9.3",
+    "vite": "5.4.21"
+  }
+}

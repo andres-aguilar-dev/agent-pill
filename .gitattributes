@@ -1,0 +1,2 @@
+# LF everywhere (Biome and rustfmt checks expect LF)
+* text=auto eol=lf
