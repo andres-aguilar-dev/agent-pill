@@ -21,7 +21,8 @@ src-tauri/src/
   t3Code/          t3ThreadReader.rs: ~/.t3/userdata/statev2.sqlite
   floatingWindow/  floatingPanel.rs (above everything, every Space) · positionMemory.rs · screenshotZoom.rs
   launchAtLogin/   loginItem.rs: the LaunchAgent
-  menuBar/         menuBarItem.rs: Open at Login, Quit
+  menuBar/         menuBarItem.rs: Open at Login, Sound When a Session Ends, Quit
+  finishSound/     finishChime.rs (spots sessions that just ended, plays the system sound) · soundSetting.rs
   singleInstance/  instanceLock.rs: one pill at a time (a file lock)
 src/
   sessions/        agentSession.ts (mirrors the Rust model) · useSessions.ts · useNow.ts · formatElapsed.ts

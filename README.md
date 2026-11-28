@@ -33,6 +33,7 @@ with a ring per session. Glance at it, and get back to work.
 - 📌 **Always on top**: every Space, over full-screen apps, never minimized, no Dock icon
 - ↕️ **Vertical or horizontal**, dragged anywhere, and it remembers where you left it
 - ✨ **Animated**: sessions enter, leave and reflow with springs
+- 🔔 **A sound when a session ends** (done or failed), toggled from the menu bar icon
 - 🚀 **Opens at login**, toggled from its menu bar icon
 - 🔒 **Local and read-only**: no network, no extra permissions
 

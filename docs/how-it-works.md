@@ -33,6 +33,12 @@ The time under a ring is how long the session has been running, or how long it t
 - The position is saved half a second after every move and restored on launch, unless that spot is on a display that
   is no longer connected.
 
+## Sound when a session ends
+
+When a session goes from working or waiting to done, the pill plays macOS's **Glass** sound; to failed, **Basso**.
+Sessions that were already finished when the app started stay quiet, and several sessions ending at once play a
+single sound. Turn it off or on from the menu bar icon (**Sound When a Session Ends**); turning it on plays it once.
+
 ## Opening at login
 
 The first time the installed app runs (from `/Applications`), it adds a LaunchAgent at

@@ -2,6 +2,7 @@
 #![allow(non_snake_case)]
 
 mod claudeCode;
+mod finishSound;
 mod floatingWindow;
 mod launchAtLogin;
 mod menuBar;
@@ -29,6 +30,7 @@ pub fn run() {
             floatingWindow::floatingPanel::setup(app)?;
             floatingWindow::positionMemory::saveOnMove(app.handle());
             launchAtLogin::loginItem::enableOnFirstLaunch(app.handle());
+            finishSound::soundSetting::load(app.handle());
             menuBar::menuBarItem::setup(app)?;
             sessions::sessionPoller::start(app.handle().clone());
             Ok(())
