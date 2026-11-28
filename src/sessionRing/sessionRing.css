@@ -3,8 +3,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  width: 64px;
+  gap: 3px;
+  width: 50px;
 }
 .sessionRing--waiting {
   --ring: var(--waiting);
@@ -18,8 +18,8 @@
 
 .sessionRing__dial {
   position: relative;
-  width: 56px;
-  height: 56px;
+  width: 46px;
+  height: 46px;
 }
 .sessionRing__svg {
   width: 100%;
@@ -36,7 +36,9 @@
   stroke: var(--ring);
   stroke-width: 5;
   stroke-linecap: round;
-  transition: stroke-dasharray 0.4s ease;
+  transition:
+    stroke-dasharray 0.5s ease,
+    stroke 0.4s ease;
 }
 .sessionRing--working .sessionRing__svg {
   animation: spin 1.2s linear infinite;
@@ -51,25 +53,25 @@
   display: grid;
   place-items: center;
   font-weight: 800;
-  font-size: 15px;
+  font-size: 13px;
   color: var(--text);
 }
 .sessionRing__flag {
   position: absolute;
   top: -2px;
   right: -2px;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
   color: #0b0d12;
   background: var(--ring);
 }
 .sessionRing__time {
-  font-size: 12px;
+  font-size: 10.5px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
