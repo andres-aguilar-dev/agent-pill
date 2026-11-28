@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/).
 
+## [0.1.4] - 2026-11-28
+
+### Changed
+
+- The Claude Code badge ("CC") is in Anthropic's orange, so Claude sessions stand out from T3 threads
+
 ## [0.1.3] - 2026-11-28
 
 ### Fixed
@@ -47,6 +53,7 @@ All notable changes to this project are documented here. The format is based on
 - A ring per session with its source, elapsed time and status: working, waiting for you, done or failed
 - Drag it from anywhere, and switch between vertical and horizontal (remembered)
 
+[0.1.4]: https://github.com/andres-aguilar-dev/agent-pill/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/andres-aguilar-dev/agent-pill/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/andres-aguilar-dev/agent-pill/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/andres-aguilar-dev/agent-pill/compare/v0.1.0...v0.1.1
