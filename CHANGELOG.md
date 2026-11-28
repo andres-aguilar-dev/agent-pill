@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- Clicking a ring brings its app to the front: T3 Code, or the terminal or editor running the Claude Code session.
+  Rings highlight on hover and show the pointing hand; dragging from a ring still works once the mouse moves
+
 ### Fixed
 
 - A T3 thread waiting on an awaited background command (gray "Waiting" under Working in T3) showed as done

@@ -5,6 +5,19 @@
   align-items: center;
   gap: 3px;
   width: 50px;
+  /* The hover box reaches past the ring a little without changing the pill's size */
+  margin: -3px 0;
+  padding: 3px 0;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.sessionRing:hover,
+.sessionRing--hovered {
+  background: rgba(255, 255, 255, 0.09);
+}
+.sessionRing:active {
+  background: rgba(255, 255, 255, 0.14);
 }
 .sessionRing--waiting {
   --ring: var(--waiting);

@@ -20,6 +20,8 @@ src-tauri/src/
   claudeCode/      claudeSessionReader.rs: ~/.claude/sessions/*.json
   t3Code/          t3ThreadReader.rs: ~/.t3/userdata/statev2.sqlite
   floatingWindow/  floatingPanel.rs (above everything, every Space) · positionMemory.rs · screenshotZoom.rs
+                   pointerRelay.rs (mouse position → page, for hover) · handCursor.rs (the pointing hand)
+  sessionApp/      sessionAppOpener.rs: a clicked ring brings its app to the front
   launchAtLogin/   loginItem.rs: the LaunchAgent
   menuBar/         menuBarItem.rs: Open at Login, Sound When a Session Ends, Quit
   finishSound/     finishChime.rs (spots sessions that just ended, plays the system sound) · soundSetting.rs
@@ -28,7 +30,7 @@ src/
   sessions/        agentSession.ts (mirrors the Rust model) · useSessions.ts · useNow.ts · formatElapsed.ts
   sessionRing/     sessionRing.tsx/.css: one ring
   floatingWidget/  floatingWidget.tsx/.css (the pill) · orientation.ts · useFitWindow.ts · motionPresets.ts
-                   silenceWindowResize.ts
+                   silenceWindowResize.ts · useRelayedHover.ts
 scripts/           make-icons.swift: app icon, menu bar icon and README logo, drawn from code
 ```
 
@@ -41,3 +43,5 @@ scripts/           make-icons.swift: app icon, menu bar icon and README logo, dr
    it once on start (`listSessions`).
 4. `FloatingWidget` renders a `SessionRing` per session inside `AnimatePresence`, and `useFitWindow` resizes the native
    window to the pill.
+5. `pointerRelay` sends the mouse position while it's over the pill (`pill:pointer`); `useRelayedHover` turns it into
+   the hovered ring and asks `setHandCursor` for the hand. Clicking a ring calls `openSessionApp`.

@@ -28,15 +28,28 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 interface Props {
   session: AgentSession;
   now: number;
+  /** The mouse is over it (relayed from Rust: `:hover` never fires in the pill). */
+  hovered: boolean;
+  /** Brings the session's app to the front (T3 Code, or the terminal running Claude Code). */
+  onOpen: (session: AgentSession) => void;
 }
 
-export function SessionRing({ session, now }: Props) {
+export function SessionRing({ session, now, hovered, onOpen }: Props) {
   const elapsed = (session.endedAt ?? now) - session.startedAt;
   // No real progress exists: an indeterminate arc while working, a full ring once it ends.
   const filled = session.status === "working" ? 0.3 : 1;
 
   return (
-    <div className={`sessionRing sessionRing--${session.status}`} title={session.title}>
+    // A div, not a button: the pill never takes focus, and the drag starts on any element but buttons.
+    // biome-ignore lint/a11y/useSemanticElements: see above
+    <div
+      className={`sessionRing sessionRing--${session.status}${hovered ? " sessionRing--hovered" : ""}`}
+      title={session.title}
+      role="button"
+      tabIndex={-1}
+      onClick={() => onOpen(session)}
+      onKeyDown={(e) => e.key === "Enter" && onOpen(session)}
+    >
       <div className="sessionRing__dial">
         <svg viewBox="0 0 64 64" className="sessionRing__svg" aria-hidden="true">
           <circle className="sessionRing__track" cx="32" cy="32" r={RADIUS} />

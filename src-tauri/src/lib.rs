@@ -6,6 +6,7 @@ mod finishSound;
 mod floatingWindow;
 mod launchAtLogin;
 mod menuBar;
+mod sessionApp;
 mod sessions;
 mod singleInstance;
 mod t3Code;
@@ -24,11 +25,15 @@ pub fn run() {
         .plugin(launchAtLogin::loginItem::plugin())
         .invoke_handler(tauri::generate_handler![
             listSessions,
+            sessionApp::sessionAppOpener::openSessionApp,
+            floatingWindow::handCursor::setHandCursor,
             floatingWindow::screenshotZoom::windowZoom
         ])
         .setup(|app| {
             floatingWindow::floatingPanel::setup(app)?;
             floatingWindow::positionMemory::saveOnMove(app.handle());
+            floatingWindow::pointerRelay::start(app.handle().clone());
+            floatingWindow::handCursor::setup();
             launchAtLogin::loginItem::enableOnFirstLaunch(app.handle());
             finishSound::soundSetting::load(app.handle());
             menuBar::menuBarItem::setup(app)?;

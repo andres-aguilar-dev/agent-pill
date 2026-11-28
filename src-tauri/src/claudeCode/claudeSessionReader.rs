@@ -19,22 +19,32 @@ struct ClaudeSessionFile {
 }
 
 pub fn readSessions() -> Vec<AgentSession> {
-    let Some(dir) = dirs::home_dir().map(|h| h.join(".claude/sessions")) else {
-        return vec![];
-    };
-    let Ok(entries) = fs::read_dir(dir) else {
-        return vec![];
-    };
+    readFiles()
+        .filter(|s| s.entrypoint.as_deref() != Some("t3-code"))
+        .filter(|s| s.pid.is_some_and(isProcessAlive))
+        .filter_map(toAgentSession)
+        .collect()
+}
+
+/// The process running a session, to find the app it lives in.
+pub fn findPid(sessionId: &str) -> Option<i32> {
+    readFiles()
+        .find(|s| s.session_id.as_deref() == Some(sessionId))
+        .and_then(|s| s.pid)
+}
+
+/// Every `~/.claude/sessions/*.json` that parses; never the `*.key` files next to them.
+fn readFiles() -> impl Iterator<Item = ClaudeSessionFile> {
+    let entries = dirs::home_dir()
+        .and_then(|h| fs::read_dir(h.join(".claude/sessions")).ok())
+        .into_iter()
+        .flatten();
     entries
         .flatten()
         .map(|e| e.path())
         .filter(|p| p.extension().is_some_and(|ext| ext == "json"))
         .filter_map(|p| fs::read_to_string(p).ok())
         .filter_map(|raw| serde_json::from_str::<ClaudeSessionFile>(&raw).ok())
-        .filter(|s| s.entrypoint.as_deref() != Some("t3-code"))
-        .filter(|s| s.pid.is_some_and(isProcessAlive))
-        .filter_map(toAgentSession)
-        .collect()
 }
 
 fn toAgentSession(file: ClaudeSessionFile) -> Option<AgentSession> {

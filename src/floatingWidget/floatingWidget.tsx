@@ -1,12 +1,17 @@
+import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { AnimatePresence, motion } from "motion/react";
 import { type MouseEvent, useRef, useState } from "react";
 import { SessionRing } from "../sessionRing/sessionRing";
+import type { AgentSession } from "../sessions/agentSession";
 import { useNow } from "../sessions/useNow";
 import { useSessions } from "../sessions/useSessions";
 import { SESSION_PRESENCE, SPRING } from "./motionPresets";
 import { loadOrientation, type Orientation, saveOrientation } from "./orientation";
 import { useFitWindow } from "./useFitWindow";
+import { useRelayedHover } from "./useRelayedHover";
+
+const DRAG_THRESHOLD_PX = 3;
 
 export function FloatingWidget() {
   const sessions = useSessions();
@@ -14,6 +19,7 @@ export function FloatingWidget() {
   const [orientation, setOrientation] = useState<Orientation>(loadOrientation);
   const pillRef = useRef<HTMLElement>(null);
   useFitWindow(pillRef);
+  const hovered = useRelayedHover();
 
   const toggleOrientation = () => {
     const next = orientation === "vertical" ? "horizontal" : "vertical";
@@ -21,10 +27,30 @@ export function FloatingWidget() {
     setOrientation(next);
   };
 
-  // Drag from anywhere (rings included) except the button.
-  const startDrag = (e: MouseEvent) => {
-    if (e.button === 0 && !(e.target as HTMLElement).closest("button")) {
+  // Drag from anywhere (rings included) except the button, once the mouse moves a few pixels: a
+  // press that doesn't move is a click, and clicking a ring opens its session's app.
+  const press = useRef<{ x: number; y: number } | null>(null);
+  const dragged = useRef(false);
+  const onMouseDown = (e: MouseEvent) => {
+    dragged.current = false;
+    press.current =
+      e.button === 0 && !(e.target as HTMLElement).closest("button") ? { x: e.screenX, y: e.screenY } : null;
+  };
+  const onMouseMove = (e: MouseEvent) => {
+    const start = press.current;
+    if (!start || (e.buttons & 1) === 0) {
+      press.current = null;
+      return;
+    }
+    if (Math.hypot(e.screenX - start.x, e.screenY - start.y) >= DRAG_THRESHOLD_PX) {
+      press.current = null;
+      dragged.current = true;
       getCurrentWindow().startDragging().catch(console.error);
+    }
+  };
+  const openSessionApp = (session: AgentSession) => {
+    if (!dragged.current) {
+      invoke("openSessionApp", { source: session.source, id: session.id }).catch(console.error);
     }
   };
 
@@ -35,7 +61,11 @@ export function FloatingWidget() {
       transition={SPRING}
       style={{ borderRadius: 24 }}
       className={`floatingWidget floatingWidget--${orientation}`}
-      onMouseDown={startDrag}
+      onMouseDown={onMouseDown}
+      onMouseMove={onMouseMove}
+      onMouseUp={() => {
+        press.current = null;
+      }}
     >
       <motion.section layout transition={SPRING} className="floatingWidget__sessions">
         <AnimatePresence mode="popLayout">
@@ -44,11 +74,14 @@ export function FloatingWidget() {
               —
             </motion.span>
           ) : (
-            sessions.map((s) => (
-              <motion.div key={`${s.source}:${s.id}`} layout {...SESSION_PRESENCE} transition={SPRING}>
-                <SessionRing session={s} now={now} />
-              </motion.div>
-            ))
+            sessions.map((s) => {
+              const key = `${s.source}:${s.id}`;
+              return (
+                <motion.div key={key} data-session-key={key} layout {...SESSION_PRESENCE} transition={SPRING}>
+                  <SessionRing session={s} now={now} hovered={hovered === key} onOpen={openSessionApp} />
+                </motion.div>
+              );
+            })
           )}
         </AnimatePresence>
       </motion.section>
