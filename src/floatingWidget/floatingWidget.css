@@ -7,6 +7,8 @@
   --waiting: #ffb020;
   --done: #22d36b;
   --failed: #ff4d4f;
+  /* Source accents: Claude Code in Anthropic's orange (the color only, no logo) */
+  --claudeCode: #d97757;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
   color-scheme: dark;
 }

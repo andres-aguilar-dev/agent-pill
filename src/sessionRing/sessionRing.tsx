@@ -41,7 +41,9 @@ export function SessionRing({ session, now }: Props) {
             strokeDasharray={`${CIRCUMFERENCE * filled} ${CIRCUMFERENCE}`}
           />
         </svg>
-        <span className="sessionRing__badge">{SOURCE_BADGE[session.source]}</span>
+        <span className={`sessionRing__badge sessionRing__badge--${session.source}`}>
+          {SOURCE_BADGE[session.source]}
+        </span>
         <AnimatePresence>
           {STATUS_FLAG[session.status] && (
             <motion.span

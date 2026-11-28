@@ -56,6 +56,9 @@
   font-size: 13px;
   color: var(--text);
 }
+.sessionRing__badge--claudeCode {
+  color: var(--claudeCode);
+}
 .sessionRing__flag {
   position: absolute;
   top: -2px;
