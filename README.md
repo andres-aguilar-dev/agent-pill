@@ -62,3 +62,6 @@ pnpm install-app:mac    # build it and install it in /Applications
 ## License
 
 [MIT](LICENSE). Not affiliated with Anthropic or the makers of T3 Code; see [trademarks](docs/trademarks.md).
+
+No official logos are used, to stay clear of trademark issues: sessions show plain text badges, "CC" (in Anthropic's
+orange) for Claude Code and "T3" for T3 Code.
