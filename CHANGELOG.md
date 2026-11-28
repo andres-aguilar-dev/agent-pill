@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/).
 
+## [0.1.8] - 2026-11-28
+
+### Added
+
+- A sound when a session ends (Glass when done, Basso when it fails), with **Sound When a Session Ends** in the
+  menu bar icon to turn it off or on
+
 ## [0.1.7] - 2026-11-28
 
 ### Added
@@ -72,6 +79,7 @@ All notable changes to this project are documented here. The format is based on
 - A ring per session with its source, elapsed time and status: working, waiting for you, done or failed
 - Drag it from anywhere, and switch between vertical and horizontal (remembered)
 
+[0.1.8]: https://github.com/andres-aguilar-dev/agent-pill/compare/v0.1.7...v0.1.8
 [0.1.7]: https://github.com/andres-aguilar-dev/agent-pill/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/andres-aguilar-dev/agent-pill/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/andres-aguilar-dev/agent-pill/compare/v0.1.4...v0.1.5
