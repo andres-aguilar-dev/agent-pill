@@ -15,12 +15,12 @@ threads.
 
 ## Statuses
 
-| Ring           | Status  | Claude Code    | T3 Code                                           |
-| -------------- | ------- | -------------- | ------------------------------------------------- |
-| Blue, spinning | Working | `busy`         | latest run `running`                              |
-| Amber, `?`     | Waiting | `waiting`      | a runtime request (question) not resolved yet     |
-| Green, `✓`     | Done    | `idle`         | latest run `completed`                            |
-| Red, `!`       | Failed  | (not reported) | latest run `failed`, `interrupted` or `cancelled` |
+| Ring           | Status  | Claude Code    | T3 Code                                                                |
+| -------------- | ------- | -------------- | ---------------------------------------------------------------------- |
+| Blue, spinning | Working | `busy`         | latest run `running`, or its subagents still running in the background |
+| Amber, `?`     | Waiting | `waiting`      | a runtime request (question) not resolved yet                          |
+| Green, `✓`     | Done    | `idle`         | latest run `completed`                                                 |
+| Red, `!`       | Failed  | (not reported) | latest run `failed`, `interrupted` or `cancelled`                      |
 
 The time under a ring is how long the session has been running, or how long it took once it ended.
 
