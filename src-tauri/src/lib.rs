@@ -13,9 +13,11 @@ fn listSessions() -> Vec<sessions::agentSession::AgentSession> {
 
 pub fn run() {
     tauri::Builder::default()
+        .plugin(floatingWindow::positionMemory::plugin())
         .invoke_handler(tauri::generate_handler![listSessions])
         .setup(|app| {
             floatingWindow::floatingPanel::setup(app)?;
+            floatingWindow::positionMemory::saveOnMove(app.handle());
             sessions::sessionPoller::start(app.handle().clone());
             Ok(())
         })
