@@ -10,6 +10,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "tauri": "tauri",
+    "demo": "AGENT_PILL_DEMO=1 tauri dev",
     "icons:mac": "swift scripts/make-icons.swift && tauri icon src-tauri/icons/app-icon.png && rm -rf src-tauri/icons/android src-tauri/icons/ios",
     "install-app:mac": "tauri build --bundles app && (pkill -f \"Agent Pill.app/Contents/MacOS\" && sleep 1 || true) && rm -rf \"/Applications/Agent Pill.app\" && ditto \"src-tauri/target/release/bundle/macos/Agent Pill.app\" \"/Applications/Agent Pill.app\" && open -a \"/Applications/Agent Pill.app\" && echo \"✓ Installed and opened: /Applications/Agent Pill.app\"",
     "lint": "biome check . && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings",

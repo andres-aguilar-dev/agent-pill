@@ -9,4 +9,4 @@ Widget flotante macOS (Tauri v2 + React/TS): sesiones T3 Code y Claude Code (wor
 `src-tauri/src/`: `sessions/` modelo + poller 1.5s · `claudeCode/` `~/.claude/sessions/*.json` · `t3Code/` `statev2.sqlite` read-only · `floatingWindow/` sin Dock, nivel 25, todos los Spaces
 `src/`: `sessions/` tipos + hooks · `sessionRing/` anillo · `floatingWidget/` pill, drag, orientación, animaciones (`motion`), ventana ajustada al contenido
 
-`pnpm tauri dev` · `pnpm lint` · `pnpm format` · `cargo test` (en `src-tauri`)
+`pnpm tauri dev` · `pnpm demo` (solo sesiones falsas) · `pnpm lint` · `pnpm format` · `cargo test` (en `src-tauri`)
