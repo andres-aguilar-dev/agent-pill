@@ -5,24 +5,29 @@ when something changed. Nothing is written to the agents' folders and nothing le
 
 ## Sources
 
-| Source      | What it reads                                                                                  | What shows up                                                                                          |
-| ----------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Claude Code | `~/.claude/sessions/<pid>.json`, one file per running `claude` process                         | Every open session whose process is still alive, except the ones T3 Code started                       |
-| T3 Code     | `~/.t3/userdata/statev2.sqlite`, opened read-only: threads, their latest run, pending requests | Threads that are running or waiting for an answer, or that ended in the last 30 min and aren't settled |
+| Source      | What it reads                                                                                                       | What shows up                                                                                          |
+| ----------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Claude Code | `~/.claude/sessions/<pid>.json`, one file per running `claude` process                                              | Every open session whose process is still alive, except the ones T3 Code started                       |
+| T3 Code     | `~/.t3/userdata/statev2.sqlite`, opened read-only: threads, their latest run, pending requests and background tasks | Threads that are running or waiting for an answer, or that ended in the last 30 min and aren't settled |
 
 Claude Code sessions started by T3 Code (`entrypoint: "t3-code"`) are skipped because they already show up as T3
 threads.
 
 ## Statuses
 
-| Ring           | Status  | Claude Code    | T3 Code                                                                |
-| -------------- | ------- | -------------- | ---------------------------------------------------------------------- |
-| Blue, spinning | Working | `busy`         | latest run `running`, or its subagents still running in the background |
-| Amber, `?`     | Waiting | `waiting`      | a runtime request (question) not resolved yet                          |
-| Green, `✓`     | Done    | `idle`         | latest run `completed`                                                 |
-| Red, `!`       | Failed  | (not reported) | latest run `failed`, `interrupted` or `cancelled`                      |
+| Ring           | Status  | Claude Code    | T3 Code                                                               |
+| -------------- | ------- | -------------- | --------------------------------------------------------------------- |
+| Blue, spinning | Working | `busy`         | latest run `running`, or work still running in the background (below) |
+| Amber, `?`     | Waiting | `waiting`      | a runtime request (question) not resolved yet                         |
+| Green, `✓`     | Done    | `idle`         | latest run `completed`                                                |
+| Red, `!`       | Failed  | (not reported) | latest run `failed`, `interrupted` or `cancelled`                     |
 
 The time under a ring is how long the session has been running, or how long it took once it ended.
+
+A T3 thread whose run ended but that still waits on background work keeps spinning: a subagent of its latest run, or
+a pending background task that holds completion (an awaited command, a subagent or a background task). T3 lists
+these threads under Working with a gray "Waiting" label; it means waiting on that work, not on you. Plain background
+commands and monitors don't count, as in T3.
 
 ## The window
 

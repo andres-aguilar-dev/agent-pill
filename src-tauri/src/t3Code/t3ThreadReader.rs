@@ -9,10 +9,12 @@ use crate::sessions::agentSession::{AgentSession, SessionSource, SessionStatus};
 const RECENT_WINDOW_MINUTES: i64 = 30;
 const MAX_THREADS: i64 = 12;
 
-/// Latest run per thread, plus two flags: an unanswered question (`waiting`) and subagents of that run
-/// still working in the background after the run itself completed (`background`; T3 lists the thread
-/// under Working). Only the latest run's subagents count, so a stale one from an old run can't keep a
-/// thread spinning forever.
+/// Latest run per thread, plus two flags: an unanswered question (`waiting`) and work still going on
+/// in the background after the run itself completed (`background`; T3 lists the thread under Working,
+/// labelled "Waiting"). Background work is either a subagent of the latest run (a stale one from an
+/// old run can't keep a thread spinning forever) or a pending background task that holds completion
+/// the way T3 counts it: an awaited one (`awaited: true`), a subagent or a `background_task`. Plain
+/// background commands and monitors don't hold it.
 ///
 /// Threads marked as settled in T3 (`settledOverride: "settled"`, or `settledAt` without an override)
 /// leave the pill once they're done; one that is still working or waiting keeps showing.
@@ -22,7 +24,12 @@ WITH latest AS (
     EXISTS(SELECT 1 FROM orchestration_v2_projection_runtime_requests q
            WHERE q.thread_id = t.thread_id AND q.resolved_at IS NULL) AS waiting,
     EXISTS(SELECT 1 FROM orchestration_v2_projection_subagents s
-           WHERE s.run_id = r.run_id AND s.status = 'running' AND s.completed_at IS NULL) AS background,
+           WHERE s.run_id = r.run_id AND s.status = 'running' AND s.completed_at IS NULL)
+    OR EXISTS(SELECT 1 FROM orchestration_v2_projection_provider_threads p,
+                json_each(p.payload_json, '$.pendingBackgroundTasks') task
+              WHERE p.thread_id = t.thread_id
+                AND (json_extract(task.value, '$.awaited') = 1
+                     OR json_extract(task.value, '$.kind') IN ('subagent', 'background_task'))) AS background,
     COALESCE(json_extract(t.payload_json, '$.settledOverride') = 'settled',
              json_extract(t.payload_json, '$.settledAt') IS NOT NULL, 0) AS settled
   FROM orchestration_v2_projection_threads t
@@ -142,16 +149,25 @@ mod tests {
                (run_id, thread_id, ordinal, provider, status, requested_at, completed_at);
              CREATE TABLE orchestration_v2_projection_runtime_requests (thread_id, resolved_at);
              CREATE TABLE orchestration_v2_projection_subagents (run_id, status, completed_at);
+             CREATE TABLE orchestration_v2_projection_provider_threads (thread_id, payload_json);
+             INSERT INTO orchestration_v2_projection_provider_threads VALUES
+               ('awaitedCommand', '{{\"pendingBackgroundTasks\":[{{\"kind\":\"command\",\"awaited\":true}}]}}'),
+               ('plainCommand', '{{\"pendingBackgroundTasks\":[{{\"kind\":\"command\"}}]}}'),
+               ('open', '{{}}');
              INSERT INTO orchestration_v2_projection_threads VALUES
                ('open', 'Open', NULL, NULL, '{{\"settledOverride\":null,\"settledAt\":null}}'),
                ('settled', 'Settled', NULL, NULL,
                 '{{\"settledOverride\":\"settled\",\"settledAt\":\"{now}\"}}'),
                ('settledRunning', 'Settled but running', NULL, NULL,
-                '{{\"settledOverride\":\"settled\",\"settledAt\":\"{now}\"}}');
+                '{{\"settledOverride\":\"settled\",\"settledAt\":\"{now}\"}}'),
+               ('awaitedCommand', 'Awaited command', NULL, NULL, '{{}}'),
+               ('plainCommand', 'Plain command', NULL, NULL, '{{}}');
              INSERT INTO orchestration_v2_projection_runs VALUES
                ('r1', 'open', 1, 'claudeAgent', 'completed', '{now}', '{now}'),
                ('r2', 'settled', 1, 'claudeAgent', 'completed', '{now}', '{now}'),
-               ('r3', 'settledRunning', 1, 'claudeAgent', 'running', '{now}', NULL);"
+               ('r3', 'settledRunning', 1, 'claudeAgent', 'running', '{now}', NULL),
+               ('r4', 'awaitedCommand', 1, 'claudeAgent', 'completed', '{now}', '{now}'),
+               ('r5', 'plainCommand', 1, 'claudeAgent', 'completed', '{now}', '{now}');"
         ))
         .unwrap();
         conn
@@ -165,6 +181,25 @@ mod tests {
             .map(|s| s.id)
             .collect();
         ids.sort();
-        assert_eq!(ids, ["open", "settledRunning"]);
+        assert_eq!(
+            ids,
+            ["awaitedCommand", "open", "plainCommand", "settledRunning"]
+        );
+    }
+
+    #[test]
+    fn awaitedBackgroundTaskKeepsTheThreadWorking() {
+        let status = |id: &str| {
+            readFrom(&fakeDatabase())
+                .unwrap()
+                .into_iter()
+                .find(|s| s.id == id)
+                .map(|s| (s.status, s.endedAt.is_some()))
+        };
+        assert_eq!(
+            status("awaitedCommand"),
+            Some((SessionStatus::Working, false))
+        );
+        assert_eq!(status("plainCommand"), Some((SessionStatus::Done, true)));
     }
 }
