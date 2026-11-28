@@ -1,3 +1,4 @@
+import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow, LogicalSize } from "@tauri-apps/api/window";
 import { type RefObject, useEffect } from "react";
 import { SHRINK_DELAY_MS } from "./motionPresets";
@@ -20,11 +21,20 @@ export function useFitWindow(ref: RefObject<HTMLElement | null>): void {
     const window = getCurrentWindow();
     let current: Size = { width: 0, height: 0 };
     let shrinkTimer: ReturnType<typeof setTimeout> | undefined;
+    // Screenshot zoom (AGENT_PILL_ZOOM): CSS pixels are bigger than window points.
+    let zoom = 1;
+    invoke<number>("windowZoom")
+      .then((z) => {
+        zoom = z;
+        current = { width: 0, height: 0 };
+        apply({ width: element.offsetWidth, height: element.offsetHeight });
+      })
+      .catch(console.error);
 
     const apply = (size: Size) => {
       if (size.width === current.width && size.height === current.height) return;
       current = size;
-      window.setSize(new LogicalSize(size.width, size.height)).catch(console.error);
+      window.setSize(new LogicalSize(size.width * zoom, size.height * zoom)).catch(console.error);
     };
 
     const observer = new ResizeObserver(([entry]) => {

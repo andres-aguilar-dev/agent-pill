@@ -13,6 +13,7 @@ pub fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
 
     #[cfg(target_os = "macos")]
     makeOverlay(&window)?;
+    super::screenshotZoom::apply(&window)?;
 
     Ok(())
 }

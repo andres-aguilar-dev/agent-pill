@@ -17,7 +17,10 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(floatingWindow::positionMemory::plugin())
         .plugin(launchAtLogin::loginItem::plugin())
-        .invoke_handler(tauri::generate_handler![listSessions])
+        .invoke_handler(tauri::generate_handler![
+            listSessions,
+            floatingWindow::screenshotZoom::windowZoom
+        ])
         .setup(|app| {
             floatingWindow::floatingPanel::setup(app)?;
             floatingWindow::positionMemory::saveOnMove(app.handle());
