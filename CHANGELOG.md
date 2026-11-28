@@ -3,6 +3,23 @@
 All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/).
 
+## [0.1.2] - 2026-11-28
+
+### Added
+
+- Remembers where the pill was left, and falls back to a visible spot if that display is gone
+- Opens at login (LaunchAgent, no extra permission), turned on the first time the installed app runs
+- Menu bar icon with **Open at Login** and **Quit Agent Pill**
+- App icon
+- `AGENT_PILL_ZOOM` to take sharp screenshots on a 1x display
+- README with screenshots, and docs for how it works, building and the architecture
+
+### Fixed
+
+- In horizontal mode the pill jumped to its new width when a session entered, instead of growing
+- The orientation button could keep a focus ring
+- Demo sessions re-rendered the pill every 1.5 s
+
 ## [0.1.1] - 2026-11-28
 
 ### Added
@@ -24,5 +41,6 @@ All notable changes to this project are documented here. The format is based on
 - A ring per session with its source, elapsed time and status: working, waiting for you, done or failed
 - Drag it from anywhere, and switch between vertical and horizontal (remembered)
 
+[0.1.2]: https://github.com/andres-aguilar-dev/agent-pill/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/andres-aguilar-dev/agent-pill/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/andres-aguilar-dev/agent-pill/releases/tag/v0.1.0
