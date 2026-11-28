@@ -1,0 +1,87 @@
+.sessionRing {
+  --ring: var(--working);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 64px;
+}
+.sessionRing--waiting {
+  --ring: var(--waiting);
+}
+.sessionRing--done {
+  --ring: var(--done);
+}
+.sessionRing--failed {
+  --ring: var(--failed);
+}
+
+.sessionRing__dial {
+  position: relative;
+  width: 56px;
+  height: 56px;
+}
+.sessionRing__svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.sessionRing__track {
+  fill: #0b0d12;
+  stroke: #2a2f3a;
+  stroke-width: 5;
+}
+.sessionRing__arc {
+  fill: none;
+  stroke: var(--ring);
+  stroke-width: 5;
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.4s ease;
+}
+.sessionRing--working .sessionRing__svg {
+  animation: spin 1.2s linear infinite;
+}
+.sessionRing--waiting .sessionRing__arc {
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.sessionRing__badge {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--text);
+}
+.sessionRing__flag {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #0b0d12;
+  background: var(--ring);
+}
+.sessionRing__time {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(270deg);
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}

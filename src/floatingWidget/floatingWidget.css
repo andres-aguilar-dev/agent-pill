@@ -1,0 +1,75 @@
+:root {
+  --surface: rgba(16, 19, 26, 0.92);
+  --border: rgba(255, 255, 255, 0.12);
+  --text: #f2f4f8;
+  --muted: #a7adba;
+  --working: #1e9bff;
+  --waiting: #ffb020;
+  --done: #22d36b;
+  --failed: #ff4d4f;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.floatingWidget {
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  border-radius: 28px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: grab;
+}
+.floatingWidget--vertical {
+  flex-direction: column;
+}
+.floatingWidget--horizontal {
+  flex-direction: row;
+}
+
+.floatingWidget__sessions {
+  flex: 1;
+  display: flex;
+  flex-direction: inherit;
+  align-items: center;
+  gap: 20px;
+}
+
+.floatingWidget__empty {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.floatingWidget__toggle {
+  flex: none;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  padding: 6px;
+}
+.floatingWidget--vertical .floatingWidget__toggle {
+  border-top: 1px solid var(--border);
+  width: 100%;
+}
+.floatingWidget--horizontal .floatingWidget__toggle {
+  border-left: 1px solid var(--border);
+  height: 100%;
+  writing-mode: vertical-lr;
+}

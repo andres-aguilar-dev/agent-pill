@@ -1,0 +1,24 @@
+// Screaming architecture: every module is a domain. Files are camelCase.
+#![allow(non_snake_case)]
+
+mod claudeCode;
+mod floatingWindow;
+mod sessions;
+mod t3Code;
+
+#[tauri::command]
+fn listSessions() -> Vec<sessions::agentSession::AgentSession> {
+    sessions::sessionCollector::collectSessions()
+}
+
+pub fn run() {
+    tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![listSessions])
+        .setup(|app| {
+            floatingWindow::floatingPanel::setup(app)?;
+            sessions::sessionPoller::start(app.handle().clone());
+            Ok(())
+        })
+        .run(tauri::generate_context!())
+        .expect("error while running Agent Pill");
+}
