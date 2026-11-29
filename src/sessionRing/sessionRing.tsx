@@ -43,9 +43,11 @@ interface Props {
   hovered: boolean;
   /** Brings the session's app to the front (T3 Code, Cursor, or the terminal running Claude Code). */
   onOpen: (session: AgentSession) => void;
+  /** Right-click: the ring's menu (Dismiss). */
+  onMenu: (session: AgentSession) => void;
 }
 
-export function SessionRing({ session, now, hovered, onOpen }: Props) {
+export function SessionRing({ session, now, hovered, onOpen, onMenu }: Props) {
   const elapsed = (session.endedAt ?? now) - session.startedAt;
   // No real progress exists: an indeterminate arc while working, a full ring once it ends.
   const filled = session.status === "working" ? 0.3 : 1;
@@ -59,6 +61,10 @@ export function SessionRing({ session, now, hovered, onOpen }: Props) {
       role="button"
       tabIndex={-1}
       onClick={() => onOpen(session)}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        onMenu(session);
+      }}
       onKeyDown={(e) => e.key === "Enter" && onOpen(session)}
     >
       <div className="sessionRing__dial">

@@ -32,6 +32,7 @@ with a ring per session. Glance at it, and get back to work.
 - 🧩 **Claude Code, T3 Code and Cursor** (its agent chats), without duplicates (Claude sessions started by T3 show
   once)
 - 🧹 **Settled in T3, gone from the pill**: mark a finished thread as settled and it leaves
+- ✋ **Right-click a ring to dismiss it**: it leaves until that session starts working again
 - 📌 **Always on top**: every Space, over full-screen apps, never minimized, no Dock icon
 - ↕️ **Vertical or horizontal**, dragged anywhere, and it remembers where you left it
 - ✨ **Animated**: sessions enter, leave and reflow with springs

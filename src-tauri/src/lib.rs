@@ -27,6 +27,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             listSessions,
             sessionApp::sessionAppOpener::openSessionApp,
+            sessions::dismissedSessions::dismissSession,
             floatingWindow::handCursor::setHandCursor,
             floatingWindow::screenshotZoom::windowZoom
         ])

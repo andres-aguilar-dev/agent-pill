@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { IconMenuItem, Menu, NativeIcon } from "@tauri-apps/api/menu";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { AnimatePresence, motion } from "motion/react";
 import { type MouseEvent, useRef, useState } from "react";
@@ -54,6 +55,20 @@ export function FloatingWidget() {
     }
   };
 
+  // Right-click a ring: a native menu to dismiss it (it leaves until it starts a new run).
+  const showSessionMenu = async (session: AgentSession) => {
+    const dismiss = await IconMenuItem.new({
+      id: "dismiss",
+      text: "Dismiss",
+      icon: NativeIcon.StopProgress,
+      action: () => {
+        invoke("dismissSession", { source: session.source, id: session.id }).catch(console.error);
+      },
+    });
+    const menu = await Menu.new({ items: [dismiss] });
+    await menu.popup();
+  };
+
   return (
     <motion.main
       ref={pillRef}
@@ -66,6 +81,8 @@ export function FloatingWidget() {
       onMouseUp={() => {
         press.current = null;
       }}
+      // No WebKit menu (Reload, Inspect…) anywhere in the pill.
+      onContextMenu={(e) => e.preventDefault()}
     >
       <motion.section layout transition={SPRING} className="floatingWidget__sessions">
         <AnimatePresence mode="popLayout">
@@ -78,7 +95,13 @@ export function FloatingWidget() {
               const key = `${s.source}:${s.id}`;
               return (
                 <motion.div key={key} data-session-key={key} layout {...SESSION_PRESENCE} transition={SPRING}>
-                  <SessionRing session={s} now={now} hovered={hovered === key} onOpen={openSessionApp} />
+                  <SessionRing
+                    session={s}
+                    now={now}
+                    hovered={hovered === key}
+                    onOpen={openSessionApp}
+                    onMenu={(session) => showSessionMenu(session).catch(console.error)}
+                  />
                 </motion.div>
               );
             })

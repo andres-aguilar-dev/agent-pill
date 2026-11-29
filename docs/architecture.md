@@ -17,6 +17,7 @@ Screaming architecture: folders are named after what the app does, never after t
 src-tauri/src/
   sessions/        agentSession.rs (the common model) · sessionCollector.rs (joins the sources)
                    sessionPoller.rs (polls every 1.5 s, emits on change) · demoSessions.rs (AGENT_PILL_DEMO)
+                   dismissedSessions.rs (right-click → Dismiss: hidden until a new run)
   claudeCode/      claudeSessionReader.rs: ~/.claude/sessions/*.json
   t3Code/          t3ThreadReader.rs: ~/.t3/userdata/statev2.sqlite
   cursor/          cursorChatReader.rs: Cursor's globalStorage/state.vscdb (agent chats)
@@ -45,4 +46,5 @@ scripts/           make-icons.swift: app icon, menu bar icon and README logo, dr
 4. `FloatingWidget` renders a `SessionRing` per session inside `AnimatePresence`, and `useFitWindow` resizes the native
    window to the pill.
 5. `pointerRelay` sends the mouse position while it's over the pill (`pill:pointer`); `useRelayedHover` turns it into
-   the hovered ring and asks `setHandCursor` for the hand. Clicking a ring calls `openSessionApp`.
+   the hovered ring and asks `setHandCursor` for the hand. Clicking a ring calls `openSessionApp`;
+   right-clicking it pops a native menu whose Dismiss calls `dismissSession`.

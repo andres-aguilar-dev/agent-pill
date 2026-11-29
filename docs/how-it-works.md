@@ -43,6 +43,10 @@ chats, and for a Claude Code session the app that launched it (Terminal, iTerm, 
 link to a specific session. A session with no app above it (for example inside `tmux`) does nothing. Dragging still
 works from a ring once the mouse moves a few pixels.
 
+Right-clicking a ring opens a menu with **Dismiss**: the ring leaves the pill until that session starts a new run (it
+ends, then works or waits again), so a session dismissed while working stays hidden when it finishes. Dismissals live
+in memory only: restarting the app brings them back.
+
 The pill never activates (so it never steals focus), and WebKit only tracks the mouse in an active window, so CSS
 hover can't work on it. Instead the app checks where the mouse is every 40 ms and, while it's over the pill, tells the
 page; no event tap and no extra permission. The window also accepts the first click, so one click is enough.
