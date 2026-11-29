@@ -1,6 +1,6 @@
 # How it works
 
-Agent Pill polls two local sources every 1.5 s, maps what it finds to one list of sessions and redraws the pill only
+Agent Pill polls three local sources every 1.5 s, maps what it finds to one list of sessions and redraws the pill only
 when something changed. Nothing is written to the agents' folders and nothing leaves your Mac.
 
 ## Sources
@@ -9,18 +9,19 @@ when something changed. Nothing is written to the agents' folders and nothing le
 | ----------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | Claude Code | `~/.claude/sessions/<pid>.json`, one file per running `claude` process                                              | Every open session whose process is still alive, except the ones T3 Code started                       |
 | T3 Code     | `~/.t3/userdata/statev2.sqlite`, opened read-only: threads, their latest run, pending requests and background tasks | Threads that are running or waiting for an answer, or that ended in the last 30 min and aren't settled |
+| Cursor      | `~/Library/Application Support/Cursor/User/globalStorage/state.vscdb`, opened read-only: the agent chats' headers   | Chats (not archived) that are running or waiting for an approval, or that ended in the last 30 min     |
 
 Claude Code sessions started by T3 Code (`entrypoint: "t3-code"`) are skipped because they already show up as T3
 threads.
 
 ## Statuses
 
-| Ring           | Status  | Claude Code    | T3 Code                                                               |
-| -------------- | ------- | -------------- | --------------------------------------------------------------------- |
-| Blue, spinning | Working | `busy`         | latest run `running`, or work still running in the background (below) |
-| Amber, `?`     | Waiting | `waiting`      | a runtime request (question) not resolved yet                         |
-| Green, `✓`     | Done    | `idle`         | latest run `completed`                                                |
-| Red, `!`       | Failed  | (not reported) | latest run `failed`, `interrupted` or `cancelled`                     |
+| Ring           | Status  | Claude Code    | T3 Code                                                               | Cursor                                                 |
+| -------------- | ------- | -------------- | --------------------------------------------------------------------- | ------------------------------------------------------ |
+| Blue, spinning | Working | `busy`         | latest run `running`, or work still running in the background (below) | the chat has an unfinished run                         |
+| Amber, `?`     | Waiting | `waiting`      | a runtime request (question) not resolved yet                         | blocking pending actions (an approval)                 |
+| Green, `✓`     | Done    | `idle`         | latest run `completed`                                                | `completed`                                            |
+| Red, `!`       | Failed  | (not reported) | latest run `failed`, `interrupted` or `cancelled`                     | `aborted` (stopped) or `error`, or Cursor quit mid-run |
 
 The time under a ring is how long the session has been running, or how long it took once it ended.
 
@@ -29,10 +30,15 @@ a pending background task that holds completion (an awaited command, a subagent 
 these threads under Working with a gray "Waiting" label; it means waiting on that work, not on you. Plain background
 commands and monitors don't count, as in T3.
 
+A Cursor chat's run spans from the message being sent to its last conversation checkpoint (or to the moment it was
+stopped). Only the chat headers and one field of each chat (`status`) are read, inside SQLite: the conversation and
+the encryption keys stored next to it never leave the database. Subagent chats belong to their parent and don't show
+up on their own. A chat that was running when Cursor quit or crashed shows as failed instead of spinning forever.
+
 ## Clicking a ring
 
-Hovering a ring highlights it, and clicking it brings the session's app to the front: T3 Code for its threads, and for
-a Claude Code session the app that launched it (Terminal, iTerm, Ghostty, VS Code, Cursor…), found by climbing the
+Hovering a ring highlights it, and clicking it brings the session's app to the front: T3 Code or Cursor for their threads and
+chats, and for a Claude Code session the app that launched it (Terminal, iTerm, Ghostty, VS Code, Cursor…), found by climbing the
 `claude` process's parents until one runs from inside an `.app`. It opens the app, not the session: neither app has a
 link to a specific session. A session with no app above it (for example inside `tmux`) does nothing. Dragging still
 works from a ring once the mouse moves a few pixels.
@@ -71,7 +77,7 @@ don't end up showing two pills. Dev builds have their own lock and run next to t
 ## Permissions and privacy
 
 None of macOS's privacy permissions are needed: no Full Disk Access, Accessibility, Automation or Screen Recording.
-`~/.claude` and `~/.t3` are ordinary folders in your home, and the LaunchAgent doesn't need Automation access (an
+`~/.claude`, `~/.t3` and Cursor's `~/Library/Application Support/Cursor` are ordinary folders in your home, and the LaunchAgent doesn't need Automation access (an
 AppleScript login item would).
 
 The app makes no network requests. It reads only the files listed above, and never the `*.key` files next to the
@@ -79,9 +85,12 @@ Claude session files.
 
 ## Limitations
 
-- Both sources are internal formats with no public contract. An update of Claude Code or T3 Code can change them;
+- Every source is an internal format with no public contract. An update of Claude Code, T3 Code or Cursor can change
+  them;
   when a source can't be read, its sessions just disappear from the pill instead of crashing it.
 - There's no real progress percentage anywhere, so a working ring spins instead of filling up.
 - Claude Code only reports `waiting` in some cases. A permission prompt may still show as working.
 - In T3 Code, a question that was never answered keeps its thread amber until it's resolved.
+- Cursor: only the agent chats of the desktop app (not the `cursor-agent` CLI or cloud agents). The approval state was
+  read from Cursor's code, not yet seen live: a chat waiting for an approval may show as working.
 - macOS only. The app isn't signed with an Apple Developer ID (see [Building](building.md#installing)).

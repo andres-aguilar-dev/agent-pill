@@ -2,15 +2,26 @@ import { AnimatePresence, motion } from "motion/react";
 import type { AgentSession } from "../sessions/agentSession";
 import { formatElapsed } from "../sessions/formatElapsed";
 import claudeSymbol from "./claudeSymbol.svg";
+import cursorSymbol from "./cursorSymbol.svg";
 import "./sessionRing.css";
 
 /**
- * Claude Code: Claude's official symbol (from claude.ai), unaltered, only to say where the session
- * comes from. T3 Code: a text badge, no logo.
+ * Claude Code and Cursor: their official symbols (Claude's from claude.ai, Cursor's cube from its brand
+ * assets), unaltered, only to say where the session comes from. T3 Code: a text badge, no logo.
  */
 function SourceBadge({ source }: { source: AgentSession["source"] }) {
   if (source === "claudeCode") {
     return <img className="sessionRing__symbol" src={claudeSymbol} alt="Claude Code" draggable={false} />;
+  }
+  if (source === "cursor") {
+    return (
+      <img
+        className="sessionRing__symbol sessionRing__symbol--cursor"
+        src={cursorSymbol}
+        alt="Cursor"
+        draggable={false}
+      />
+    );
   }
   return <>T3</>;
 }
@@ -30,7 +41,7 @@ interface Props {
   now: number;
   /** The mouse is over it (relayed from Rust: `:hover` never fires in the pill). */
   hovered: boolean;
-  /** Brings the session's app to the front (T3 Code, or the terminal running Claude Code). */
+  /** Brings the session's app to the front (T3 Code, Cursor, or the terminal running Claude Code). */
   onOpen: (session: AgentSession) => void;
 }
 

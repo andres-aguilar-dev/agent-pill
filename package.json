@@ -2,7 +2,7 @@
   "name": "agent-pill",
   "private": true,
   "version": "0.1.8",
-  "description": "A floating macOS widget that shows your T3 Code and Claude Code sessions: working, waiting for you, done.",
+  "description": "A floating macOS widget that shows your T3 Code, Claude Code and Cursor sessions: working, waiting for you, done.",
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@12.14.0",

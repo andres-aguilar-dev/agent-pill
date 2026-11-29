@@ -1,5 +1,5 @@
 // Mirrors src-tauri/src/sessions/agentSession.rs
-export type SessionSource = "claudeCode" | "t3Code";
+export type SessionSource = "claudeCode" | "t3Code" | "cursor";
 export type SessionStatus = "working" | "waiting" | "done" | "failed";
 
 export interface AgentSession {

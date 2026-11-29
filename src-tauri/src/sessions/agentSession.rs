@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 pub enum SessionSource {
     ClaudeCode,
     T3Code,
+    Cursor,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]

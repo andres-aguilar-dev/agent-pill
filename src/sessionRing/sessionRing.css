@@ -74,6 +74,11 @@
   width: 22px;
   height: 22px;
 }
+/* Cursor's cube is taller than wide: same height, its own proportions */
+.sessionRing__symbol--cursor {
+  width: auto;
+  height: 20px;
+}
 .sessionRing__flag {
   position: absolute;
   top: -2px;

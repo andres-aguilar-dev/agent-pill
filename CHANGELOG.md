@@ -7,6 +7,8 @@ All notable changes to this project are documented here. The format is based on
 
 ### Added
 
+- Cursor support: the agent chats of the Cursor app show up with Cursor's cube (working, waiting for an approval, done
+  or stopped), and clicking one brings Cursor to the front
 - Clicking a ring brings its app to the front: T3 Code, or the terminal or editor running the Claude Code session.
   Rings highlight on hover and show the pointing hand; dragging from a ring still works once the mouse moves
 

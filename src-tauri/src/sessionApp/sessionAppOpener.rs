@@ -1,11 +1,12 @@
-//! Clicking a ring brings the app the session lives in to the front: T3 Code for its threads, and
-//! for a Claude Code session the app that launched it (Terminal, iTerm, Ghostty, VS Code, Cursor…).
+//! Clicking a ring brings the app the session lives in to the front: T3 Code or Cursor for their
+//! threads and chats, and for a Claude Code session the app that launched it (Terminal, iTerm, Ghostty, VS Code, Cursor…).
 //! It opens the app, not the session itself: none of them has a link to a specific session.
 use std::{path::PathBuf, process::Command};
 
 use crate::{claudeCode::claudeSessionReader, sessions::agentSession::SessionSource};
 
 const T3_CODE_BUNDLE_ID: &str = "com.t3tools.t3code";
+const CURSOR_BUNDLE_ID: &str = "com.todesktop.230313mzl4w4u92";
 /// More than enough to climb from `claude` to its app (shell, login, terminal…).
 const MAX_ANCESTORS: usize = 16;
 
@@ -14,6 +15,9 @@ pub fn openSessionApp(source: SessionSource, id: String) {
     let opened = match source {
         SessionSource::T3Code => Command::new("/usr/bin/open")
             .args(["-b", T3_CODE_BUNDLE_ID])
+            .spawn(),
+        SessionSource::Cursor => Command::new("/usr/bin/open")
+            .args(["-b", CURSOR_BUNDLE_ID])
             .spawn(),
         SessionSource::ClaudeCode => {
             let Some(app) = claudeSessionReader::findPid(&id).and_then(hostAppOf) else {

@@ -19,6 +19,7 @@ src-tauri/src/
                    sessionPoller.rs (polls every 1.5 s, emits on change) · demoSessions.rs (AGENT_PILL_DEMO)
   claudeCode/      claudeSessionReader.rs: ~/.claude/sessions/*.json
   t3Code/          t3ThreadReader.rs: ~/.t3/userdata/statev2.sqlite
+  cursor/          cursorChatReader.rs: Cursor's globalStorage/state.vscdb (agent chats)
   floatingWindow/  floatingPanel.rs (above everything, every Space) · positionMemory.rs · screenshotZoom.rs
                    pointerRelay.rs (mouse position → page, for hover) · handCursor.rs (the pointing hand)
   sessionApp/      sessionAppOpener.rs: a clicked ring brings its app to the front

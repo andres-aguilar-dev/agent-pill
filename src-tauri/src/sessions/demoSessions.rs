@@ -44,6 +44,13 @@ pub fn readSessions() -> Vec<AgentSession> {
             None,
         ),
         fake(
+            "working-cursor",
+            SessionSource::Cursor,
+            SessionStatus::Working,
+            launch - 2 * MINUTE_MS - 41_000,
+            None,
+        ),
+        fake(
             "done-cc",
             SessionSource::ClaudeCode,
             SessionStatus::Done,

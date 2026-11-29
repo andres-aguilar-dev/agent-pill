@@ -2,7 +2,7 @@
 name = "agent-pill"
 version = "0.1.8"
 edition = "2021"
-description = "A floating macOS widget for your T3 Code and Claude Code sessions"
+description = "A floating macOS widget for your T3 Code, Claude Code and Cursor sessions"
 authors = ["Andres Aguilar"]
 license = "MIT"
 

@@ -2,6 +2,7 @@
 #![allow(non_snake_case)]
 
 mod claudeCode;
+mod cursor;
 mod finishSound;
 mod floatingWindow;
 mod launchAtLogin;

@@ -3,7 +3,7 @@
 <h1 align="center">Agent Pill</h1>
 
 <p align="center">
-  <strong>Your Claude Code and T3 Code sessions, floating on screen: working, waiting for you, done.</strong><br />
+  <strong>Your Claude Code, T3 Code and Cursor sessions, floating on screen: working, waiting for you, done.</strong><br />
   macOS · Tauri + Rust · reads everything locally, read-only
 </p>
 
@@ -28,8 +28,9 @@ with a ring per session. Glance at it, and get back to work.
 - 🔵 **A ring per session**: spinning while it works, with the elapsed time
 - 🟠 **Waiting for you**: a session that asks a question or needs an answer turns amber with a `?`
 - 🟢 **Done or failed**: a green `✓` with how long it took, or a red `!`
-- 👆 **Click a ring to jump to its app**: T3 Code, or the terminal or editor running Claude Code
-- 🧩 **Claude Code and T3 Code**, without duplicates (Claude sessions started by T3 show once)
+- 👆 **Click a ring to jump to its app**: T3 Code, Cursor, or the terminal or editor running Claude Code
+- 🧩 **Claude Code, T3 Code and Cursor** (its agent chats), without duplicates (Claude sessions started by T3 show
+  once)
 - 🧹 **Settled in T3, gone from the pill**: mark a finished thread as settled and it leaves
 - 📌 **Always on top**: every Space, over full-screen apps, never minimized, no Dock icon
 - ↕️ **Vertical or horizontal**, dragged anywhere, and it remembers where you left it
@@ -64,7 +65,8 @@ pnpm install-app:mac    # build it and install it in /Applications
 
 ## License
 
-[MIT](LICENSE). Not affiliated with Anthropic or the makers of T3 Code; see [trademarks](docs/trademarks.md).
+[MIT](LICENSE). Not affiliated with Anthropic, Anysphere (Cursor) or the makers of T3 Code; see [trademarks](docs/trademarks.md).
 
 Claude Code sessions show Claude's official symbol, unaltered, only to identify where they come from (as other
-developer tools do); T3 Code sessions show a "T3" text badge, with no logo.
+developer tools do), and Cursor chats show Cursor's cube from its official brand assets, unaltered, the same way; T3
+Code sessions show a "T3" text badge, with no logo.
